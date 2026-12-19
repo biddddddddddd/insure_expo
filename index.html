@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InSure — Список причин закрыт</title>
+<style>
+  :root {
+    --bg: #081120;
+    --panel: #0E1B30;
+    --gold: #E5C15A;
+    --white: #F5F7FA;
+    --muted: #8FA1BF;
+    --line: rgba(229,193,90,0.22);
+    --line-soft: rgba(245,247,250,0.14);
+    --red: #E05A5A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #10223d 0%, var(--bg) 65%);
+    color: var(--white);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 100%;
+    max-width: 640px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 40px 44px 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+    text-align: center;
+  }
+  .step-label {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  h1 { font-size: 30px; line-height: 1.2; margin-bottom: 14px; font-weight: 800; letter-spacing: -0.4px; }
+  h1 .gold { color: var(--gold); }
+  p { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 12px; }
+  .story p { color: var(--white); font-size: 16px; line-height: 1.65; margin-bottom: 12px; }
+  .story .time { color: var(--gold); font-weight: 700; }
+  .story .quote {
+    border-left: 3px solid var(--gold); padding: 8px 14px; color: #FFE9B0;
+    font-style: italic; margin: 14px 0; text-align: left; font-size: 15px;
+  }
+  .stake {
+    display: inline-block; color: var(--gold); font-weight: 600; font-size: 13px;
+    letter-spacing: 0.3px; padding: 6px 12px; border: 1px solid var(--line);
+    border-radius: 999px; margin-bottom: 18px;
+  }
+  .btn-row { display: flex; justify-content: center; align-items: stretch; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn-row .btn { flex: 1 1 0; min-width: 0; }
+  .btn {
+    background: var(--gold); color: #081120; font-weight: 700; font-size: 14px;
+    padding: 14px 10px; border: 1px solid var(--gold); border-radius: 10px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    box-shadow: 0 6px 18px rgba(229,193,90,0.2); white-space: normal; line-height: 1.2;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(229,193,90,0.35); }
+  .btn.secondary { background: transparent; color: var(--white); border: 1px solid var(--line-soft); box-shadow: none; }
+  .btn.secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .btn.danger { background: transparent; color: #FFB4B4; border: 1px solid rgba(224,90,90,0.55); box-shadow: none; }
+  .btn.danger:hover { background: rgba(224,90,90,0.14); }
+  .reasons-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .reason-btn {
+    width: 100%; text-align: center; background: rgba(245,247,250,0.04); color: var(--white);
+    border: 1px solid var(--line-soft); padding: 14px 16px; border-radius: 10px;
+    cursor: pointer; font-size: 15px; font-weight: 600; transition: background 0.15s, border-color 0.15s;
+  }
+  .reason-btn:hover { background: rgba(229,193,90,0.1); border-color: var(--gold); }
+  .refusal-card {
+    background: rgba(224, 90, 90, 0.10); border: 1px solid rgba(224, 90, 90, 0.55);
+    border-radius: 14px; padding: 22px 20px 18px; margin: 18px 0 14px;
+    animation: shake 0.45s; box-shadow: 0 0 0 1px rgba(224,90,90,0.15), 0 12px 30px rgba(224,90,90,0.12);
+  }
+  .refusal-card .cross {
+    width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%;
+    border: 2px solid var(--red); color: var(--red); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; font-weight: 800; line-height: 1;
+  }
+  .refusal-card .refusal-title { color: var(--red); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+  .refusal-card .refusal-text { color: var(--white); font-size: 18px; line-height: 1.4; font-weight: 600; margin-bottom: 10px; }
+  .refusal-card .loss { color: var(--gold); font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+  .attempt-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
+  .attempt-dots { display: inline-flex; gap: 6px; }
+  .attempt-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; }
+  .attempt-dot.used { background: var(--red); border-color: var(--red); }
+  .progress-wrap { background: rgba(245,247,250,0.08); height: 10px; border-radius: 5px; overflow: hidden; margin: 14px 0; }
+  .progress-bar { background: var(--gold); height: 100%; width: 2%; transition: width 0.3s; }
+  .timer { font-size: 14px; color: var(--gold); margin-bottom: 8px; font-weight: 600; }
+  .processing { padding: 36px 0; }
+  .processing .dots { color: var(--gold); font-size: 30px; letter-spacing: 8px; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+  .waiting-screen .big-wait { color: var(--gold); font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 28px; max-width: 440px; width: 100%; text-align: center; }
+  .rating-row { display: flex; justify-content: center; gap: 8px; margin: 20px 0; flex-wrap: wrap; }
+  .rating-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(229,193,90,0.45); background: transparent; color: var(--white); font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .rating-btn:hover, .rating-btn.active { background: var(--gold); color: #081120; transform: scale(1.1); }
+  .hidden { display: none; }
+  .final-score { font-size: 52px; color: var(--gold); font-weight: 800; margin: 10px 0; line-height: 1; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #081120; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity 0.3s; z-index: 200; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) {
+    .app { padding: 28px 20px 32px; }
+    h1 { font-size: 24px; }
+    .story p { font-size: 15px; }
+    .btn-row { flex-direction: column; }
+    .btn-row .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Экран 0 -->
+  <div id="screen-0" class="story">
+    <div class="step-label">Бюрократический лабиринт</div>
+    <h1>Ты купил тур за <span class="gold">100 000 ₽</span>.<br>Он сгорел.</h1>
+    <p><span class="time">Пятница. 23:47.</span> Ты оплатил тур. Море, отель, билеты — всё невозвратное. Ты выдохнул.</p>
+    <p><span class="time">Суббота. 09:12.</span> Родственник звонит из больницы. Срочная операция. Поездка отменяется.</p>
+    <p>Ты открываешь приложение страховой. Пишешь: «Болезнь». Прикрепляешь справку.</p>
+    <p><span class="time">Через 3 дня</span> приходит ответ:</p>
+    <div class="quote">«Ваша причина уважительная. Но не входит в список».</div>
+    <p>Ты просишь показать список. Тебе отвечают: <b>«Список внутренний. Но вы можете угадать».</b></p>
+    <p>У тебя <b style="color:var(--gold)">60 секунд</b>. Угадай, какая причина для них уважительная.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="startGame()">Я готов. Начать</button>
+    </div>
+  </div>
+
+  <!-- Экран 1 -->
+  <div id="screen-1" class="hidden">
+    <div class="step-label">Шаг 1 из 4</div>
+    <div class="timer" id="timer-1">⏱ 60 сек</div>
+    <h1>Выбери причину отмены</h1>
+    <div class="stake">На кону — 100 000 ₽ и отпуск, который ты ждал год</div>
+    <div id="reasons-list" class="reasons-list"></div>
+  </div>
+
+  <!-- Экран 2 -->
+  <div id="screen-2" class="hidden">
+    <div class="step-label">Шаг 2 из 4</div>
+    <h1>Отказ</h1>
+    <div class="refusal-card">
+      <div class="cross">✕</div>
+      <div class="refusal-title">Система ответила</div>
+      <div class="refusal-text" id="refusal-text"></div>
+      <div class="loss">− 100 000 ₽ · 3 дня нервов</div>
+    </div>
+    <div class="attempt-row">
+      <span id="attempt-text">Попытка 1 из 3</span>
+      <span class="attempt-dots" id="attempt-dots"></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="retry-btn" onclick="retryReason()">Другая причина</button>
+      <button class="btn secondary" id="call-btn" onclick="callInsurer()">Позвонить в страховую</button>
+      <button class="btn secondary" onclick="goToStep3()">Подать жалобу</button>
+    </div>
+  </div>
+
+  <!-- Экран 3 -->
+  <div id="screen-3" class="hidden">
+    <div class="step-label">Шаг 3 из 4</div>
+    <h1>Нужна справка</h1>
+    <div class="stake">Ты уже потратил 2 дня</div>
+    <div class="refusal-card">
+      <div class="cross">✕</div>
+      <div class="refusal-title">Система ответила</div>
+      <div class="refusal-text" id="doc-text"></div>
+      <div class="loss" id="doc-loss">− 2 дня · справка не та</div>
+    </div>
+    <p id="doc-hint">Бюрократия требует документы. Ты пытаешься их получить.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="docResult()">Получить справку</button>
+      <button class="btn secondary" onclick="giveUp()">Сдаться</button>
+    </div>
+  </div>
+
+  <!-- Экран ожидания между справками -->
+  <div id="screen-wait-doc" class="hidden waiting-screen">
+    <div class="step-label">Шаг 3 из 4</div>
+    <div class="big-wait" id="wait-doc-title">Ты получаешь следующую справку…</div>
+    <p>Ты звонишь. Ты пишешь. Ты ждёшь.</p>
+    <div class="progress-wrap"><div class="progress-bar" id="doc-progress" style="width:5%"></div></div>
+    <p id="doc-wait-text">Проверяем документы…</p>
+  </div>
+
+  <!-- Экран 4 -->
+  <div id="screen-4" class="hidden">
+    <div class="step-label">Шаг 4 из 4</div>
+    <h1>Заявка принята</h1>
+    <div class="stake">2–3 месяца. Или никогда</div>
+    <p id="term-text"></p>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <p id="queue-text">Позиция в очереди: 14 872</p>
+    <div class="btn-row">
+      <button class="btn danger" onclick="giveUp()">Сдаться</button>
+      <button class="btn secondary" onclick="waitMore()">Подождать ещё</button>
+    </div>
+  </div>
+
+  <!-- Экран 5 -->
+  <div id="screen-5" class="hidden">
+    <div class="step-label">Финал</div>
+    <h1>Ты не вернул деньги.</h1>
+    <p>Потому что список закрыт, а справки — бесконечны.</p>
+    <p id="final-text">Ты сдался. Страховая не ответила.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="showRating()">Оценить страховую</button>
+      <button class="btn secondary" onclick="resetGame()">Пройти ещё раз</button>
+    </div>
+  </div>
+
+  <!-- Экран обработки -->
+  <div id="screen-processing" class="hidden processing">
+    <div class="dots">• • •</div>
+    <p>Система обрабатывает запрос…</p>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="rating-modal">
+  <div class="modal">
+    <h1 style="font-size:22px;">Оцените нашу страховую</h1>
+    <p>От 1 до 10. Честно.</p>
+    <div class="rating-row" id="rating-row"></div>
+    <p id="rating-thanks" class="hidden" style="color:var(--gold);">Спасибо. Мы передадим это в отдел, который никогда не отвечает.</p>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="closeRating()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/log';
+const session_id = (crypto.randomUUID ? crypto.randomUUID() : 'sess-' + Date.now() + '-' + Math.random());
+
+let state = {
+  step:0, attempts:0, reasonsShown:[], chosenReason:null,
+  startTime:Date.now(), stepStart:Date.now(), score:0.8,
+  gaveUp:false, ratingTime:null, reasonPool:{},
+  docStage:0
+};
+
+const DOC_LETTERS = ['А','Б','С','D','E','F','G','H'];
+const DOC_TEXTS = [
+  'Справка формы А. Нам нужна форма Б.',
+  'Справка формы Б. Нам нужна форма С — для подтверждения, что форма Б достоверна.',
+  'Справка формы С. Нам нужна форма D — для подтверждения, что форма С достоверна.',
+  'Справка формы D. Нам нужна форма E — для подтверждения, что форма D достоверна.',
+  'Справка формы E. Нам нужна форма F — для подтверждения, что форма E достоверна.',
+  'Справка формы F. Нам нужна форма G — для подтверждения, что форма F достоверна.',
+  'Справка формы G. Нам нужна форма H — для подтверждения, что форма G достоверна.',
+  'Справка формы H. Нам нужна форма А — цикл замкнулся.'
+];
+
+const REASONS = [
+  { text:'Болезнь', pool:'normal' }, { text:'Виза не дана', pool:'normal' },
+  { text:'Умер родственник', pool:'normal' }, { text:'Увольнение', pool:'normal' },
+  { text:'Отмена рейса', pool:'normal' }, { text:'Госпитализация', pool:'normal' },
+  { text:'Авария', pool:'normal' }, { text:'Призыв в армию', pool:'normal' },
+  { text:'Беременность', pool:'normal' }, { text:'Операция', pool:'normal' },
+  { text:'Суд', pool:'normal' }, { text:'Пожар', pool:'normal' },
+  { text:'Передумал', pool:'absurd' }, { text:'Не хватило денег', pool:'absurd' },
+  { text:'Плохая погода', pool:'absurd' }, { text:'Кот заболел', pool:'absurd' },
+  { text:'Разонравился отель', pool:'absurd' }, { text:'Поругался с другом', pool:'absurd' },
+  { text:'Проспал', pool:'absurd' }, { text:'Забыл паспорт', pool:'absurd' },
+  { text:'Устал', pool:'absurd' }, { text:'Было лень', pool:'absurd' },
+  { text:'Начальник не отпустил', pool:'absurd' }, { text:'Потерял телефон', pool:'absurd' }
+];
+
+const REFUSALS = {
+  normal: [
+    'Ваша причина уважительная. Но не для нашего списка.',
+    'Список внутренний. Но вы можете угадать.',
+    'Ваш случай не покрыт. Но мы не скажем, какой покрыт.',
+    'Причина принята. Но не та форма.',
+    'Нужна справка, подтверждающая, что первая справка настоящая.',
+    'Это не входит в перечень уважительных причин. Перечень не публикуется.',
+    'Ваша причина в списке, но не в том. Список другой.',
+    'Справка не заверена. Заверьте у нотариуса. Нотариус не работает.'
+  ],
+  absurd: [
+    'Это не входит в перечень уважительных причин. Перечень не публикуется.',
+    'Ваша причина уважительная, но вы не уважительный клиент.',
+    'Вы не указали, что причина уважительная. Укажите ещё раз.',
+    'Ваша причина в списке, но не в том. Список другой.',
+    'Причина принята. Но не та форма.',
+    'Ваш случай не покрыт. Но мы не скажем, какой покрыт.'
+  ]
+};
+
+const TERMS = [
+  'Рассмотрение: 2–3 месяца.',
+  'Рассмотрение: 7–10 дней.',
+  'Рассмотрение: до конца квартала.',
+  'Рассмотрение: после праздников.',
+  'Рассмотрение: никогда.',
+  'Рассмотрение: мы вам позвоним.',
+  'Ой, ну давайте не сегодня.',
+  'Приходите в понедельник. Или в следующий понедельник.'
+];
+
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function log(step, action, payload = {}) {
+  fetch(API, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ session_id, step, action, payload:{...payload, ts:Date.now()} })
+  }).catch(()=>{});
+}
+
+function show(id){
+  document.querySelectorAll('#app > div').forEach(d=>d.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+let timerInterval = null;
+
+function startGame(){
+  state.startTime = Date.now();
+  state.stepStart = Date.now();
+  log('0','start',{});
+  show('screen-1');
+  renderReasons();
+  startTimer();
+}
+
+function renderReasons(){
+  const normal = REASONS.filter(r=>r.pool==='normal').sort(()=>Math.random()-0.5).slice(0,3);
+  const absurd = REASONS.filter(r=>r.pool==='absurd').sort(()=>Math.random()-0.5).slice(0,3);
+  const all = [...normal, ...absurd].sort(()=>Math.random()-0.5);
+  state.reasonsShown = all.map(r=>r.text);
+  state.reasonPool = {};
+  all.forEach(r=>{ state.reasonPool[r.text] = r.pool; });
+  const container = document.getElementById('reasons-list');
+  container.innerHTML = '';
+  all.forEach(r=>{
+    const btn = document.createElement('button');
+    btn.className = 'reason-btn';
+    btn.textContent = r.text;
+    btn.onclick = ()=>chooseReason(r.text);
+    container.appendChild(btn);
+  });
+  log('1','reasons_shown',{ reasons: all.map(r=>r.text) });
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  let left = 60;
+  const el = document.getElementById('timer-1');
+  if (el) el.textContent = `⏱ ${left} сек`;
+  timerInterval = setInterval(()=>{
+    left--;
+    if (el) el.textContent = `⏱ ${left} сек`;
+    if (left <= 0) {
+      clearInterval(timerInterval);
+      log('1','timeout',{});
+      showProcessing(() => goToStep2('Таймер вышел. Причина не найдена.', 'normal'));
+    }
+  }, 1000);
+}
+
+function chooseReason(reason){
+  clearInterval(timerInterval);
+  state.chosenReason = reason;
+  state.attempts++;
+  const timeToChoice = Date.now() - state.stepStart;
+  const pool = state.reasonPool[reason] || 'normal';
+  log('1','choose_reason',{ reason, attempt: state.attempts, time_to_choice: timeToChoice, pool });
+  showProcessing(() => goToStep2(rand(REFUSALS[pool]), pool));
+}
+
+function showProcessing(callback){
+  show('screen-processing');
+  setTimeout(callback, 2500);
+}
+
+function renderAttempts(){
+  const text = document.getElementById('attempt-text');
+  const dots = document.getElementById('attempt-dots');
+  if (text) text.textContent = `Попытка ${state.attempts} из 3`;
+  if (dots) {
+    dots.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      const d = document.createElement('span');
+      d.className = 'attempt-dot' + (i <= state.attempts ? ' used' : '');
+      dots.appendChild(d);
+    }
+  }
+}
+
+function goToStep2(refusalText, pool){
+  show('screen-2');
+  document.getElementById('refusal-text').textContent = refusalText;
+  renderAttempts();
+  document.getElementById('retry-btn').style.display = state.attempts < 3 ? 'inline-block' : 'none';
+  log('2','refusal',{ text: refusalText, attempt: state.attempts, pool });
+}
+
+function callInsurer(){
+  log('2','call_insurer',{});
+  showToast('Линия занята. Попробуйте позже.');
+}
+
+function retryReason(){
+  log('2','retry_click',{ attempt: state.attempts });
+  show('screen-1');
+  renderReasons();
+  state.stepStart = Date.now();
+  startTimer();
+}
+
+function goToStep3(){
+  log('2','proceed_to_docs',{ attempts: state.attempts });
+  state.docStage = 0;
+  show('screen-3');
+  document.getElementById('doc-text').textContent = DOC_TEXTS[0];
+  document.getElementById('doc-loss').textContent = '− 2 дня · нужна форма Б';
+  document.getElementById('doc-hint').textContent = 'Бюрократия требует документы. Ты пытаешься их получить.';
+}
+
+function docResult(){
+  log('3','request_doc',{ stage: state.docStage });
+  state.docStage++;
+  const nextText = DOC_TEXTS[state.docStage % DOC_TEXTS.length];
+  const letter = DOC_LETTERS[state.docStage % DOC_LETTERS.length];
+
+  show('screen-wait-doc');
+  document.getElementById('wait-doc-title').textContent = `Ты получаешь справку формы ${letter}…`;
+  const bar = document.getElementById('doc-progress');
+  const txt = document.getElementById('doc-wait-text');
+  bar.style.width = '5%';
+  txt.textContent = 'Проверяем документы…';
+
+  const steps = [
+    { p: 30, text: 'Справка получена. Отправляем на проверку…' },
+    { p: 60, text: 'Проверка занимает 2–3 дня…' },
+    { p: 90, text: 'Проверка завершена.' },
+    { p: 100, text: 'Формируем ответ…' }
+  ];
+
+  steps.forEach((s, i) => {
+    setTimeout(() => {
+      bar.style.width = s.p + '%';
+      txt.textContent = s.text;
+      if (i === steps.length - 1) {
+        setTimeout(() => {
+          log('3','doc_shown',{ stage: state.docStage });
+          show('screen-3');
+          document.getElementById('doc-text').textContent = nextText;
+          document.getElementById('doc-loss').textContent = `− ${state.docStage * 2} дня · нужна форма ${DOC_LETTERS[(state.docStage + 1) % DOC_LETTERS.length]}`;
+          document.getElementById('doc-hint').textContent = 'Справка получена. Но система требует следующую.';
+        }, 1200);
+      }
+    }, (i + 1) * 900);
+  });
+}
+
+function goToStep4(){
+  log('4','go_to_terms',{});
+  show('screen-4');
+  const term = rand(TERMS);
+  document.getElementById('term-text').textContent = term;
+  document.getElementById('queue-text').textContent = `Позиция в очереди: ${Math.floor(10000 + Math.random()*10000)}`;
+  log('4','terms_shown',{ term });
+  let p = 2;
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = p + '%';
+  const iv = setInterval(()=>{
+    p += 1;
+    bar.style.width = p + '%';
+    if (p >= 15) clearInterval(iv);
+  }, 2000);
+}
+
+function giveUp(){
+  state.gaveUp = true;
+  log('4','gave_up',{ docStage: state.docStage });
+  finish();
+}
+
+function waitMore(){
+  log('4','wait_more',{});
+  goToStep4();
+}
+
+function finish(){
+  show('screen-5');
+  document.getElementById('final-text').textContent = state.docStage > 0
+    ? `Ты получил ${state.docStage} справок. Деньги не вернулись.`
+    : 'Ты сдался. Страховая не ответила.';
+  log('5','finish',{ gave_up: state.gaveUp, docStage: state.docStage });
+}
+
+function showRating(){
+  state.ratingTime = Date.now();
+  const row = document.getElementById('rating-row');
+  row.innerHTML = '';
+  for (let i=1; i<=10; i++){
+    const b = document.createElement('button');
+    b.className = 'rating-btn';
+    b.textContent = i;
+    b.onclick = ()=>rate(i,b);
+    row.appendChild(b);
+  }
+  document.getElementById('rating-thanks').classList.add('hidden');
+  document.getElementById('rating-modal').classList.add('show');
+  log('5','open_rating',{});
+}
+
+function rate(val, btn){
+  document.querySelectorAll('.rating-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const ratingTime = Date.now() - state.ratingTime;
+  log('5','rate',{ rating: val, rating_time: ratingTime });
+  document.getElementById('rating-thanks').classList.remove('hidden');
+  showToast(`Оценка ${val}/10 — записана`);
+}
+
+function closeRating(){
+  document.getElementById('rating-modal').classList.remove('show');
+  log('5','close_rating',{});
+}
+
+function resetGame(){
+  state = { step:0, attempts:0, reasonsShown:[], chosenReason:null, startTime:Date.now(), stepStart:Date.now(), score:0.8, gaveUp:false, ratingTime:null, reasonPool:{}, docStage:0 };
+  log('0','reset',{});
+  show('screen-0');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
